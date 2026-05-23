@@ -16,7 +16,7 @@ export default function Navbar({
   setCurrentFile: (file: File) => void;
 }) {
   return (
-    <div className="flex justify-between items-center w-full px-5 py-2 rounded-full bg-stone-900 text-gray-100">
+    <div className="flex justify-between items-center w-full px-5 py-2 rounded-full bg-yellow-700 text-gray-100">
       <div className="flex justify-center items-center gap-1">
         <Image
           src="/logo.png"
