@@ -17,21 +17,24 @@ import "@vidstack/react/player/styles/default/layouts/audio.css";
 export default function Player({
   className,
   file,
+  fileUrl,
 }: {
   className?: string;
   file: File;
+  fileUrl: string;
 }) {
   return (
     <div
       className={cn("flex justify-center items-center max-w-6xl", className)}
     >
-      {file && (
+      {file && fileUrl && (
         <MediaPlayer
           title={file.name}
           src={{
-            src: URL.createObjectURL(file),
+            src: fileUrl,
             type: file.type as VideoMimeType | AudioMimeType,
           }}
+          autoPlay
         >
           <MediaProvider />
           <DefaultVideoLayout icons={defaultLayoutIcons} />
