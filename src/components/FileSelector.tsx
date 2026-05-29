@@ -16,10 +16,12 @@ export default function FileSelector({
   className,
   setFilesList,
   setIsFileSelector,
+  initialFiles = [],
 }: {
   className?: string;
   setFilesList: (files: File[]) => void;
   setIsFileSelector: (value: boolean) => void;
+  initialFiles?: File[];
 }) {
   const [
     { files, isDragging, errors },
@@ -36,6 +38,7 @@ export default function FileSelector({
   ] = useFileUpload({
     multiple: true,
     accept: "video/*,audio/*",
+    initialFiles,
   });
 
   useEffect(() => {

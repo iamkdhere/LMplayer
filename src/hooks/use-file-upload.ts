@@ -28,7 +28,7 @@ export type FileUploadOptions = {
   maxSize?: number; // in bytes
   accept?: string;
   multiple?: boolean; // Defaults to false
-  initialFiles?: FileMetadata[];
+  initialFiles?: (File | FileMetadata)[];
   onFilesChange?: (files: FileWithPreview[]) => void; // Callback when files change
   onFilesAdded?: (addedFiles: FileWithPreview[]) => void; // Callback when new files are added
 };
@@ -58,6 +58,22 @@ export type FileUploadActions = {
   };
 };
 
+const generateUniqueId = (file: File | FileMetadata): string => {
+  if (file instanceof File) {
+    return `${file.name}-${Date.now()}-${Math.random()
+      .toString(36)
+      .substring(2, 9)}`;
+  }
+  return file.id;
+};
+
+const createPreview = (file: File | FileMetadata): string | undefined => {
+  if (file instanceof File) {
+    return URL.createObjectURL(file);
+  }
+  return file.url;
+};
+
 export const useFileUpload = (
   options: FileUploadOptions = {}
 ): [FileUploadState, FileUploadActions] => {
@@ -74,8 +90,8 @@ export const useFileUpload = (
   const [state, setState] = useState<FileUploadState>({
     files: initialFiles.map((file) => ({
       file,
-      id: file.id,
-      preview: file.url,
+      id: generateUniqueId(file),
+      preview: createPreview(file),
     })),
     isDragging: false,
     errors: [],
@@ -131,23 +147,15 @@ export const useFileUpload = (
     [accept, maxSize]
   );
 
-  const createPreview = useCallback(
+  const createPreviewCallback = useCallback(
     (file: File | FileMetadata): string | undefined => {
-      if (file instanceof File) {
-        return URL.createObjectURL(file);
-      }
-      return file.url;
+      return createPreview(file);
     },
     []
   );
 
-  const generateUniqueId = useCallback((file: File | FileMetadata): string => {
-    if (file instanceof File) {
-      return `${file.name}-${Date.now()}-${Math.random()
-        .toString(36)
-        .substring(2, 9)}`;
-    }
-    return file.id;
+  const generateUniqueIdCallback = useCallback((file: File | FileMetadata): string => {
+    return generateUniqueId(file);
   }, []);
 
   const clearFiles = useCallback(() => {
@@ -237,8 +245,8 @@ export const useFileUpload = (
         } else {
           validFiles.push({
             file,
-            id: generateUniqueId(file),
-            preview: createPreview(file),
+            id: generateUniqueIdCallback(file),
+            preview: createPreviewCallback(file),
           });
         }
       });
@@ -277,8 +285,8 @@ export const useFileUpload = (
       multiple,
       maxSize,
       validateFile,
-      createPreview,
-      generateUniqueId,
+      createPreviewCallback,
+      generateUniqueIdCallback,
       clearFiles,
       onFilesChange,
       onFilesAdded,
